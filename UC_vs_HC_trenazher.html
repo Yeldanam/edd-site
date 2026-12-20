@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажёр UC vs HC</title>
+<meta name="claude:search" content="Тренажёр для подготовки к экзамену: нужно отнести метод, принцип или метрику к user-centric (UC) или human-centric (HC) дизайну. Карточки с кнопками UC и HC, объяснение после каждого ответа, счёт и повтор ошибок. Есть режим экзаменационной таблицы на 10 баллов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2e2e2,#2a2a2a);--uc:light-dark(#1d4ed8,#6b93ff);--hc:light-dark(#c2410c,#ff8a4c);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171);--card:light-dark(#f6f6f6,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;font-stretch:112%;font-weight:800;margin:8px 0 6px}
+h1 .u{color:var(--uc)}h1 .h{color:var(--hc)}
+.lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--uc);outline-offset:2px}
+.tab{background:none;border:2px solid var(--line);color:var(--ink);padding:8px 14px;font-weight:600}
+.tab[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:14px;overflow:hidden;margin-bottom:20px}
+.rule div{padding:14px 16px;color:#fff;font-size:15px}
+.rule .a{background:#1d4ed8}.rule .b{background:#c2410c}
+.rule b{display:block;font-size:20px;font-stretch:112%}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;color:var(--mut);font-size:15px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+.card{background:var(--card);border-radius:18px;padding:28px 20px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.kind{font-size:14px;color:var(--mut)}
+.term{font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;font-stretch:108%}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.ans button{border:0;color:#fff;font-size:22px;font-weight:800;padding:16px 8px;min-height:72px;font-stretch:112%}
+.ans small{display:block;font-size:13px;font-weight:500;opacity:.9;font-stretch:100%}
+.ans .u{background:#1d4ed8}.ans .h{background:#c2410c}
+.ans button:disabled{opacity:.3;cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;border-left:6px solid;background:var(--card);display:none}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.fb strong{display:block;font-size:18px}
+.next{margin-top:12px;width:100%;background:var(--ink);color:var(--bg);border:0;font-weight:700;display:none}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.opts label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px}
+.done{text-align:center}
+.done .big{font-size:64px;font-weight:800;line-height:1;font-stretch:112%}
+.miss{text-align:left;margin:16px 0;padding:0;list-style:none}
+.miss li{padding:10px 0;border-bottom:1px solid var(--line)}
+.miss em{font-style:normal;font-weight:700}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.row2 button{border:2px solid var(--ink);background:none;color:var(--ink);padding:8px 16px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-bottom:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td:first-child{width:2em;color:var(--mut)}
+td:last-child{width:150px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--line);background:none;color:var(--ink);font-weight:800;padding:4px}
+.seg button.on.u{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.seg button.on.h{background:#c2410c;border-color:#c2410c;color:#fff}
+tr.r td:nth-child(2){color:var(--ok)}tr.w td:nth-child(2){color:var(--bad)}
+.why{display:block;font-size:14px;color:var(--mut)}
+.check{width:100%;background:var(--ink);color:var(--bg);border:0;font-weight:700}
+.res{font-size:22px;font-weight:800;margin:10px 0}
+.cheat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cheat h3{margin:0 0 6px;font-size:18px}
+.cheat .a h3{color:var(--uc)}.cheat .b h3{color:var(--hc)}
+.cheat ul{margin:0 0 14px;padding-left:18px}
+.cheat p{margin:0;font-size:14px;color:var(--mut)}
+.keys{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){td:last-child{width:110px}.cheat{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1><span class="u">UC</span> или <span class="h">HC</span>?</h1>
+<p class="lead">Тренажёр к Part 3.1 Sorting. Смотри на метод и решай: он про одного пользователя и продукт или про людей в их сообществе и системе.</p>
+
+<div class="rule">
+  <div class="a"><b>UC · user-centric</b>Один пользователь, его задача, удобство интерфейса. Слова: user, persona, journey, usability, A/B, analytics.</div>
+  <div class="b"><b>HC · human-centric</b>Сообщество, контекст, все затронутые, влияние на общество. Слова: community, stakeholder, system, participatory, ethnography, impact.</div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-quiz" aria-selected="true">Карточки</button>
+  <button class="tab" role="tab" id="t-exam" aria-selected="false">Как на экзамене</button>
+  <button class="tab" role="tab" id="t-cheat" aria-selected="false">Шпаргалка</button>
+</div>
+
+<section id="quiz">
+  <div class="opts" id="sets">
+    <label><input type="checkbox" id="s-method" checked> Методы</label>
+    <label><input type="checkbox" id="s-princ"> Принципы</label>
+    <label><input type="checkbox" id="s-metric"> Метрики успеха</label>
+    <label><input type="checkbox" id="s-when"> Когда подходит</label>
+  </div>
+  <div id="play">
+    <div class="bar"><span id="pos"></span><span id="score"></span></div>
+    <div class="prog"><i id="pbar"></i></div>
+    <div class="card"><div class="kind" id="kind"></div><div class="term" id="term"></div></div>
+    <div class="ans">
+      <button class="u" id="bU">UC<small>user-centric</small></button>
+      <button class="h" id="bH">HC<small>human-centric</small></button>
+    </div>
+    <div class="fb" id="fb"><strong id="fbT"></strong><span id="fbW"></span></div>
+    <button class="next" id="next">Дальше</button>
+    <div class="keys">Клавиши: U или ← это UC, H или → это HC, Enter дальше</div>
+  </div>
+  <div id="done" class="done" hidden>
+    <div class="big" id="final"></div>
+    <p id="finalTxt"></p>
+    <ul class="miss" id="miss"></ul>
+    <div class="row2"><button id="again">Заново</button><button id="redo">Только ошибки</button></div>
+  </div>
+</section>
+
+<section id="exam" hidden>
+  <p class="lead" style="margin-bottom:8px">Write UC if the method belongs to the user-centric approach, or HC if it belongs to the human-centric approach. 1 p each.</p>
+  <table><thead><tr><th>#</th><th>Method</th><th>UC or HC</th></tr></thead><tbody id="ebody"></tbody></table>
+  <button class="check" id="echeck">Проверить</button>
+  <div class="res" id="eres"></div>
+  <div class="row2"><button id="eshuf">Новый порядок</button></div>
+</section>
+
+<section id="cheat" hidden>
+  <div class="cheat" id="cheatBox"></div>
+</section>
+</main>
+
+<script>
+{
+const D=[
+// methods
+['method','Persona development','UC','Персона описывает типичного отдельного пользователя продукта.'],
+['method','Ethnographic research','HC','Изучает людей в их реальной среде и культуре, а не только работу с продуктом.'],
+['method','Systems mapping','HC','Карта всей системы: связи, организации, влияние. Systems thinking это принцип HC.'],
+['method','A/B testing','UC','Сравнивает две версии интерфейса по поведению пользователей.'],
+['method','User interviews and surveys','UC','В названии «user»: спрашиваем пользователей об их нуждах и опыте с продуктом.'],
+['method','Community-based evaluation','HC','Оценку проводит и получает сообщество, а не отдельный пользователь.'],
+['method','Journey mapping','UC','Путь одного пользователя через продукт, шаг за шагом.'],
+['method','Participatory design workshops','HC','Люди становятся соавторами дизайна. Inclusive participation это принцип HC.'],
+['method','Usability testing','UC','Проверка, насколько удобно пользователю выполнять задачи в интерфейсе.'],
+['method','Stakeholder mapping','HC','Все заинтересованные стороны, а не только пользователи.'],
+['method','Impact assessment','HC','Оценка влияния на общество и окружающую среду.'],
+['method','Analytics and metrics','UC','Данные о поведении пользователей в продукте: клики, конверсии, удержание.'],
+// principles
+['princ','Know Your Users','UC','Принцип UC: понимать своих пользователей.'],
+['princ','Usability First','UC','Принцип UC: удобство на первом месте.'],
+['princ','Iterative Design','UC','Принцип UC: улучшать продукт циклами по фидбеку пользователей.'],
+['princ','Accessibility','UC','По лекции это принцип UC: продукт должен быть доступен каждому пользователю.'],
+['princ','Inclusive Participation','HC','Принцип HC: вовлекать разные группы людей в создание.'],
+['princ','Contextual Understanding','HC','Принцип HC: понимать социальный и культурный контекст.'],
+['princ','Sustainable Impact','HC','Принцип HC: долгосрочное влияние на общество и среду.'],
+['princ','Systems Thinking','HC','Принцип HC: смотреть на систему целиком.'],
+// metrics
+['metric','User satisfaction','UC','Удовлетворённость отдельного пользователя.'],
+['metric','Task completion rate','UC','Доля задач, которые пользователь выполнил в интерфейсе.'],
+['metric','Time-to-completion','UC','Сколько времени пользователь тратит на задачу.'],
+['metric','Retention / engagement','UC','Насколько пользователи возвращаются в продукт.'],
+['metric','Feature adoption','UC','Как пользователи начинают пользоваться функцией.'],
+['metric','Error rates','UC','Сколько ошибок делает пользователь в интерфейсе.'],
+['metric','Community adoption','HC','Принятие решения сообществом, а не одним человеком.'],
+['metric','Social impact indicators','HC','Влияние на общество.'],
+['metric','Equity & inclusion measures','HC','Справедливость и инклюзивность для разных групп.'],
+['metric','Environmental sustainability','HC','Влияние на окружающую среду.'],
+['metric','Local capacity development','HC','Развитие возможностей местного сообщества.'],
+['metric','Long-term behavioral change','HC','Долгосрочные изменения в поведении людей и общества.'],
+// when
+['when','Optimizing existing workflows','UC','UC лучше всего, когда нужно оптимизировать рабочие процессы.'],
+['when','Improving specific tool functionality','UC','Улучшение конкретного инструмента это задача UC.'],
+['when','Reducing friction in individual tasks','UC','«Individual tasks» указывает на UC.'],
+['when','Enhancing personal productivity','UC','«Personal» указывает на UC.'],
+['when','Creating consumer products','UC','Потребительские продукты это классический случай UC.'],
+['when','Addressing social challenges','HC','Социальные проблемы это задача HC.'],
+['when','Designing for diverse communities','HC','«Communities» указывает на HC.'],
+['when','Creating systemic change','HC','«Systemic» указывает на HC.'],
+['when','Ensuring equitable access','HC','Равный доступ для всех групп это HC.'],
+['when','Building Digital Public Goods','HC','DPG по лекции это случай для HC.'],
+];
+const KIND={method:'Метод',princ:'Принцип',metric:'Метрика успеха',when:'Когда этот подход лучше'};
+const EXAM=[0,1,2,3,4,5,6,7,8,9];
+const $=i=>document.getElementById(i);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+let S={deck:[],i:0,ok:0,miss:[],answered:false,sets:['method']};
+
+function pickSets(){return ['method','princ','metric','when'].filter(k=>$('s-'+k).checked)}
+function start(list){
+  if(!list){const s=pickSets();list=D.map((d,i)=>i).filter(i=>s.includes(D[i][0]))}
+  S={deck:sh(list),i:0,ok:0,miss:[],answered:false};
+  $('play').hidden=!S.deck.length;$('done').hidden=true;show();save();
+}
+function show(){
+  if(S.i>=S.deck.length){finish();return}
+  const d=D[S.deck[S.i]];
+  $('kind').textContent=KIND[d[0]];$('term').textContent=d[1];
+  $('pos').textContent=(S.i+1)+' из '+S.deck.length;
+  $('score').textContent='Верно: '+S.ok;
+  $('pbar').style.width=(S.i/S.deck.length*100)+'%';
+  $('fb').style.display='none';$('next').style.display='none';
+  $('bU').disabled=$('bH').disabled=false;S.answered=false;
+}
+function answer(a){
+  if(S.answered||S.i>=S.deck.length)return;
+  S.answered=true;const id=S.deck[S.i],d=D[id],r=a===d[2];
+  if(r)S.ok++;else S.miss.push(id);
+  $('fb').className='fb '+(r?'ok':'no');$('fb').style.display='block';
+  $('fbT').textContent=(r?'Верно, ':'Неверно, правильно ')+d[2];
+  $('fbW').textContent=d[3];
+  $('bU').disabled=d[2]!=='UC';$('bH').disabled=d[2]!=='HC';
+  $('score').textContent='Верно: '+S.ok;
+  $('next').style.display='block';$('next').focus();save();
+}
+function nxt(){if(!S.answered)return;S.i++;show();save()}
+function finish(){
+  $('play').hidden=true;$('done').hidden=false;
+  const n=S.deck.length;$('final').textContent=S.ok+'/'+n;
+  $('finalTxt').textContent=S.miss.length?'Ошибки ниже. Нажми «Только ошибки», чтобы прогнать их ещё раз.':'Без ошибок. Попробуй добавить другие наборы.';
+  $('miss').innerHTML=S.miss.map(i=>'<li><em>'+esc(D[i][1])+'</em> это '+D[i][2]+'. '+esc(D[i][3])+'</li>').join('');
+  $('redo').hidden=!S.miss.length;
+}
+$('bU').onclick=()=>answer('UC');$('bH').onclick=()=>answer('HC');$('next').onclick=nxt;
+$('again').onclick=()=>start();$('redo').onclick=()=>start(S.miss.slice());
+['method','princ','metric','when'].forEach(k=>$('s-'+k).onchange=()=>{if(!pickSets().length)$('s-method').checked=true;start()});
+
+// exam
+let E={order:EXAM.slice(),pick:{},checked:false};
+function renderExam(){
+  $('ebody').innerHTML=E.order.map((id,n)=>{
+    const p=E.pick[id],d=D[id],cls=E.checked?(p===d[2]?'r':'w'):'';
+    return '<tr class="'+cls+'"><td>'+(n+1)+'</td><td>'+esc(d[1])+(E.checked&&p!==d[2]?'<span class="why">Правильно '+d[2]+'. '+esc(d[3])+'</span>':'')+'</td><td><div class="seg">'+
+    ['UC','HC'].map(v=>'<button data-id="'+id+'" data-v="'+v+'" class="'+v[0].toLowerCase()+(p===v?' on':'')+'" aria-pressed="'+(p===v)+'">'+v+'</button>').join('')+'</div></td></tr>'}).join('');
+  if(E.checked){const ok=E.order.filter(id=>E.pick[id]===D[id][2]).length;$('eres').textContent=ok+' / 10 баллов'}else $('eres').textContent='';
+}
+$('ebody').onclick=e=>{const b=e.target.closest('button');if(!b)return;E.pick[b.dataset.id]=b.dataset.v;E.checked=false;renderExam();save()};
+$('echeck').onclick=()=>{E.checked=true;renderExam();save()};
+$('eshuf').onclick=()=>{E={order:sh(EXAM),pick:{},checked:false};renderExam();save()};
+
+// cheat
+const col=(t,c)=>'<div class="'+(t==='UC'?'a':'b')+'"><h3>'+(t==='UC'?'User-centric (UC)':'Human-centric (HC)')+'</h3>'+
+  Object.keys(KIND).map(k=>'<p>'+KIND[k]+'</p><ul>'+D.filter(d=>d[0]===k&&d[2]===t).map(d=>'<li>'+esc(d[1])+'</li>').join('')+'</ul>').join('')+'</div>';
+$('cheatBox').innerHTML=col('UC')+col('HC');
+
+// tabs
+let tab='quiz';
+function setTab(t){tab=t;['quiz','exam','cheat'].forEach(x=>{$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});save()}
+['quiz','exam','cheat'].forEach(x=>$('t-'+x).onclick=()=>setTab(x));
+
+addEventListener('keydown',e=>{
+  if(tab!=='quiz'||$('play').hidden||e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(k==='u'||k==='arrowleft'||k==='г')answer('UC');
+  else if(k==='h'||k==='arrowright'||k==='р')answer('HC');
+  else if(k==='enter'&&S.answered){e.preventDefault();nxt()}
+});
+
+function save(){window.claude?.hot?.snapshot?.(()=>({S,E,tab,sets:pickSets()}))}
+function boot(d){
+  d=d||{};
+  if(d.sets)['method','princ','metric','when'].forEach(k=>$('s-'+k).checked=d.sets.includes(k));
+  if(d.E)E=d.E;renderExam();
+  if(d.S&&d.S.deck&&d.S.deck.length){S=d.S;$('play').hidden=false;if(S.i>=S.deck.length)finish();else show()}else start();
+  setTab(d.tab||'quiz');
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
